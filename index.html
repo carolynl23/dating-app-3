@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedro's Pack</title>
+<meta name="claude:search" content="A cozy holiday-themed dating app prototype built around one person, Pedro, a dog owner in Washington, DC. You swipe through sample profiles of women in their thirties, see a compatibility score tuned to Pedro's interests, get holiday date ideas and conversation starters, and chat in a demo inbox. Looks like a mobile app with string lights, snow and Santa-hat avatars, similar to Hinge or Bumble.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Plan: one committed bright, single-theme world. Phone-shaped app centered on a confetti desk; bottom tab bar; swipe deck is the hero. */
+:root{
+  --amber:#E58A2B; --cran:#C8283D; --pine:#1F7A5A; --gold:#F4C04E; --blue:#2F5D8C;
+  --ink:#3A2216; --ink2:#7A5F4F; --paper:#FFF3E0; --white:#FFFFFF;
+  --display:'Fredoka','Trebuchet MS',sans-serif; --body:'Nunito','Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--body);color:var(--ink);background:linear-gradient(#123B2D,#1F6B4F);display:flex;align-items:center;justify-content:center;padding:16px}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-12px;background:#fff;border-radius:50%;opacity:.85;animation:snowfall linear infinite}
+@keyframes snowfall{to{transform:translate(40px,108vh)}}
+.lights{height:20px;flex:none;background:radial-gradient(circle at 12px 8px,var(--cran) 0 5px,transparent 6px) 0 0/48px 20px repeat-x,radial-gradient(circle at 24px 12px,var(--gold) 0 5px,transparent 6px) 0 0/48px 20px repeat-x,radial-gradient(circle at 36px 8px,var(--pine) 0 5px,transparent 6px) 0 0/48px 20px repeat-x,radial-gradient(circle at 24px 3px,var(--ink) 0 0,transparent 0) 0 0/48px 20px;animation:twinkle 2.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.75}to{opacity:1}}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.phone{width:100%;max-width:410px;height:min(100%,820px);background:var(--paper);border:6px solid var(--ink);border-radius:36px;box-shadow:10px 10px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden;position:relative;z-index:1}
+@media (max-width:480px){body{padding:0}.phone{max-width:none;height:100%;border:0;border-radius:0;box-shadow:none}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 10px;gap:10px}
+.logo{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.logo i{width:28px;height:28px;border-radius:50%;background:var(--cran);border:2px solid var(--ink);position:relative;flex:none;margin-top:6px}
+.logo i::before{content:"";position:absolute;left:7px;top:-8px;width:10px;height:6px;background:var(--gold);border:2px solid var(--ink);border-radius:2px}
+.logo i::after{content:"";position:absolute;left:5px;top:5px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7}
+.logo b{color:var(--cran)}
+.chip-btn{background:var(--white);border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;box-shadow:2px 2px 0 var(--ink)}
+.chip-btn:active{transform:translate(2px,2px);box-shadow:none}
+main{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+
+/* discover */
+.deckwrap{flex:1;min-height:0;position:relative;margin:4px 16px 0}
+.card{position:absolute;inset:0 0 6px 0;background:var(--white);border:3px solid var(--ink);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;box-shadow:5px 5px 0 var(--ink);transition:transform .25s}
+.card.back{transform:scale(.95) translateY(14px);box-shadow:none;pointer-events:none}
+.hero{height:44%;min-height:150px;position:relative;display:flex;align-items:center;justify-content:center;flex:none}
+.hero svg{display:block;width:100%;height:100%}
+.match-badge{position:absolute;right:12px;top:12px;background:var(--gold);border:2px solid var(--ink);border-radius:999px;padding:4px 12px;font-family:var(--display);font-weight:700;font-size:15px}
+.stamp{position:absolute;top:24px;font-family:var(--display);font-weight:700;font-size:30px;border:4px solid;border-radius:12px;padding:0 10px;opacity:0;pointer-events:none;background:var(--white)}
+.stamp.wag{left:16px;color:var(--pine);transform:rotate(-12deg)}
+.stamp.pass{right:16px;color:var(--cran);transform:rotate(12deg)}
+.info{padding:12px 16px 14px;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+.info h2{font-size:26px;line-height:1.1}
+.info h2 span{font-weight:500}
+.meta{color:var(--ink2);font-weight:700;font-size:14px;margin:0}
+.quote{background:var(--paper);border-left:6px solid var(--amber);border-radius:10px;padding:8px 12px;font-size:14.5px;font-weight:600}
+.quote small{display:block;font-weight:800;color:var(--amber);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-weight:800;font-size:12.5px;background:var(--white)}
+.tag.shared{background:var(--pine);color:var(--white);border-color:var(--ink)}
+.actions{display:flex;justify-content:center;align-items:center;gap:18px;padding:12px 0 10px}
+.act{width:62px;height:62px;border-radius:50%;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;font-size:13px;line-height:1.05;text-align:center;background:var(--white)}
+.act:active{transform:translate(3px,3px);box-shadow:none}
+.act.pass{background:var(--cran);color:var(--white)}
+.act.wag{background:var(--pine);color:var(--white)}
+.act.fetch{width:52px;height:52px;background:var(--gold)}
+.empty{margin:auto;text-align:center;padding:24px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty h2{font-size:26px}
+.empty p{margin:0;color:var(--ink2);font-weight:600}
+.cta{background:var(--blue);color:var(--white);border:3px solid var(--ink);border-radius:999px;padding:10px 22px;font-family:var(--display);font-weight:600;font-size:17px;box-shadow:3px 3px 0 var(--ink)}
+.cta:active{transform:translate(3px,3px);box-shadow:none}
+.cta.alt{background:var(--white);color:var(--ink)}
+
+/* lists */
+.pane{padding:6px 16px 16px;overflow:auto;flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+.pane h2{font-size:28px}
+.pane .sub{margin:-6px 0 0;color:var(--ink2);font-weight:700;font-size:14px}
+.row{display:flex;gap:12px;align-items:center;background:var(--white);border:3px solid var(--ink);border-radius:20px;padding:10px;text-align:left;width:100%;box-shadow:3px 3px 0 var(--ink)}
+.row .av{width:54px;height:54px;border-radius:50%;overflow:hidden;border:2px solid var(--ink);flex:none}
+.row .av svg{display:block;width:100%;height:100%}
+.row b{font-family:var(--display);font-size:18px;display:block}
+.row span{font-size:13.5px;color:var(--ink2);font-weight:700;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .grow{flex:1;min-width:0}
+.pill{background:var(--gold);border:2px solid var(--ink);border-radius:999px;padding:2px 9px;font-weight:800;font-size:12px;flex:none}
+.notice{background:var(--white);border:2px dashed var(--ink);border-radius:16px;padding:12px;font-weight:700;font-size:14px;color:var(--ink2)}
+
+/* chat */
+.chathead{display:flex;align-items:center;gap:10px;padding:4px 16px 8px}
+.chathead .av{width:42px;height:42px;border-radius:50%;overflow:hidden;border:2px solid var(--ink)}
+.chathead .av svg{display:block;width:100%;height:100%}
+.chathead b{font-family:var(--display);font-size:20px}
+.msgs{flex:1;min-height:0;overflow:auto;padding:6px 16px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:80%;padding:9px 13px;border:2px solid var(--ink);border-radius:18px;font-weight:600;font-size:15px;line-height:1.35}
+.msg.me{align-self:flex-end;background:var(--blue);color:var(--white);border-bottom-right-radius:4px}
+.msg.her{align-self:flex-start;background:var(--white);border-bottom-left-radius:4px}
+.ice{padding:6px 16px 0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory}
+.ice button{flex:none;max-width:260px;scroll-snap-align:start;text-align:left;background:var(--gold);border:2px solid var(--ink);border-radius:14px;padding:7px 11px;font-weight:700;font-size:13px;box-shadow:2px 2px 0 var(--ink)}
+.icelabel{padding:8px 16px 0;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--cran)}
+.compose{display:flex;gap:8px;padding:10px 16px 12px}
+.compose input{flex:1;min-width:0;border:3px solid var(--ink);border-radius:999px;padding:10px 14px;font:inherit;font-weight:600;background:var(--white)}
+.compose .cta{padding:8px 16px;font-size:16px}
+
+/* profile */
+.me-hero{background:var(--blue);border:3px solid var(--ink);border-radius:26px;box-shadow:5px 5px 0 var(--ink);padding:16px;color:var(--white);display:flex;gap:14px;align-items:center}
+.me-hero .av{width:84px;height:84px;border-radius:50%;overflow:hidden;border:3px solid var(--ink);flex:none;background:var(--gold)}
+.me-hero .av svg{display:block;width:100%;height:100%}
+.me-hero h2{font-size:30px}
+.me-hero p{margin:2px 0 0;font-weight:700;font-size:14px}
+.card2{background:var(--white);border:3px solid var(--ink);border-radius:20px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card2 h3{font-size:18px}
+.card2 p{margin:0;font-weight:600;font-size:14.5px}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px}
+.tagpick button{border:2px solid var(--ink);border-radius:999px;padding:3px 11px;font-weight:800;font-size:13px;background:var(--white)}
+.tagpick button[aria-pressed="true"]{background:var(--cran);color:var(--white)}
+.field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px}
+.field input,.field select{border:2px solid var(--ink);border-radius:12px;padding:8px 10px;font:inherit;font-weight:700;background:var(--paper)}
+.how{display:grid;gap:6px;font-size:13.5px;font-weight:600;margin:0;padding-left:18px}
+
+/* nav */
+nav{display:flex;border-top:3px solid var(--ink);background:var(--white)}
+nav button{flex:1;padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:12px;color:var(--ink2);position:relative}
+nav button svg{width:26px;height:26px}
+nav button[aria-selected="true"]{color:var(--cran)}
+nav button[aria-selected="true"]::before{content:"";position:absolute;top:-3px;left:22%;right:22%;height:5px;background:var(--cran);border-radius:0 0 6px 6px}
+.dot{position:absolute;top:4px;left:calc(50% + 8px);background:var(--cran);color:var(--white);border-radius:999px;min-width:18px;height:18px;font-size:11px;display:none;align-items:center;justify-content:center;border:2px solid var(--white)}
+.dot.on{display:flex}
+
+/* overlays */
+.overlay{position:absolute;inset:0;background:rgba(58,34,22,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.overlay.on{display:flex}
+.modal{background:var(--paper);border:4px solid var(--ink);border-radius:28px;padding:20px;width:100%;box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;gap:12px;text-align:center;align-items:center}
+.modal h2{font-size:38px;color:var(--cran);line-height:1}
+.pair{display:flex;align-items:center;justify-content:center}
+.pair .av{width:92px;height:92px;border-radius:50%;overflow:hidden;border:4px solid var(--ink)}
+.pair .av+.av{margin-left:-18px}
+.pair .av svg{display:block;width:100%;height:100%}
+.sheet{align-items:stretch;text-align:left}
+.sheet h2{color:var(--ink);font-size:28px}
+.sheet label{font-weight:800;font-size:14px;display:flex;justify-content:space-between}
+.sheet input[type=range]{width:100%;accent-color:var(--cran)}
+.checkrow{display:flex;gap:10px;align-items:center;font-weight:800}
+.checkrow input{width:22px;height:22px;accent-color:var(--pine)}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall 2.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(840px) rotate(540deg);opacity:.9}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<div class="phone" id="phone">
+  <div class="lights" aria-hidden="true"></div>
+  <header class="top">
+    <div class="logo"><i></i>Pedro's <b>Pack</b></div>
+    <button class="chip-btn" id="openFilters" type="button">Filters</button>
+  </header>
+
+  <main>
+    <section class="view on" id="v-discover" aria-label="Discover">
+      <div class="deckwrap" id="deck"></div>
+      <div class="actions" id="actions">
+        <button class="act pass" id="bPass" type="button" aria-label="Pass">Pass</button>
+        <button class="act fetch" id="bFetch" type="button" aria-label="Super Fetch, guaranteed match">Super Fetch</button>
+        <button class="act wag" id="bWag" type="button" aria-label="Wag, like this profile">Wag</button>
+      </div>
+    </section>
+
+    <section class="view" id="v-matches" aria-label="Matches">
+      <div class="pane" id="matchPane"></div>
+    </section>
+
+    <section class="view" id="v-chat" aria-label="Chat">
+      <div class="chathead">
+        <button class="chip-btn" id="chatBack" type="button">Back</button>
+        <div class="av" id="chatAv"></div>
+        <b id="chatName"></b>
+        <button class="chip-btn" id="dateBtn" type="button" style="margin-left:auto">Date idea</button>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="icelabel">Icebreaker AI suggests</div>
+      <div class="ice" id="ice"></div>
+      <form class="compose" id="composeForm">
+        <input id="composeInput" type="text" placeholder="Say something fun" autocomplete="off" aria-label="Message">
+        <button class="cta" type="submit">Send</button>
+      </form>
+    </section>
+
+    <section class="view" id="v-me" aria-label="Pedro's profile">
+      <div class="pane">
+        <div class="me-hero">
+          <div class="av" id="meAv"></div>
+          <div><h2>Pedro</h2><p>Washington, DC</p><p>Dog dad, program coordinator</p></div>
+        </div>
+        <div class="card2">
+          <h3>About Pedro</h3>
+          <p>Grand Challenges Graduate Communities Program Coordinator at the University of Maryland, College Park. Professional connector of curious people. Looking for a cozy-season co-pilot for chilly dog walks, holiday markets, museum days and the kind of grand challenges that fit on a dinner table.</p>
+        </div>
+        <div class="card2">
+          <h3>His dog</h3>
+          <label class="field" for="dogName">Dog's name (shows in your icebreakers)
+            <input id="dogName" type="text" value="Biscuit" maxlength="20">
+          </label>
+        </div>
+        <div class="card2">
+          <h3>Pedro's interests</h3>
+          <p>Tap to change. Every match score and icebreaker updates.</p>
+          <div class="tagpick" id="tagpick"></div>
+        </div>
+        <div class="card2">
+          <h3>How the matching works</h3>
+          <ol class="how">
+            <li>Score starts at a base and adds points for each shared interest and for dog people.</li>
+            <li>Icebreaker AI turns shared interests into opening lines written for Pedro.</li>
+            <li>Profiles and replies here are sample data for a prototype.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav aria-label="Main">
+    <button id="t-discover" type="button" aria-selected="true" data-view="discover">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.800-8 11-8 11z"/></svg>Discover</button>
+    <button id="t-matches" type="button" aria-selected="false" data-view="matches">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>Matches<span class="dot" id="dot"></span></button>
+    <button id="t-me" type="button" aria-selected="false" data-view="me">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg>Pedro</button>
+  </nav>
+
+  <div class="overlay" id="matchOv" role="dialog" aria-modal="true" aria-label="New match">
+    <div class="modal">
+      <h2>It's a match!</h2>
+      <div class="pair" id="pair"></div>
+      <p id="matchText" style="margin:0;font-weight:700"></p>
+      <button class="cta" id="sayHi" type="button">Say hi</button>
+      <button class="cta alt" id="keep" type="button">Keep swiping</button>
+    </div>
+    <div class="confetti" id="confetti"></div>
+  </div>
+
+  <div class="overlay" id="filterOv" role="dialog" aria-modal="true" aria-label="Filters">
+    <div class="modal sheet">
+      <h2>Filters</h2>
+      <label for="fMiles">Distance <span id="fMilesV"></span></label>
+      <input type="range" id="fMiles" min="1" max="25" value="25">
+      <label for="fMin">Youngest <span id="fMinV"></span></label>
+      <input type="range" id="fMin" min="30" max="40" value="30">
+      <label for="fMax">Oldest <span id="fMaxV"></span></label>
+      <input type="range" id="fMax" min="30" max="40" value="40">
+      <div class="checkrow"><input type="checkbox" id="fDog"><label for="fDog" style="display:block">Dog people only</label></div>
+      <button class="cta" id="applyF" type="button">Show me matches</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const INTERESTS=['dog parent','academia','DC local','coffee','museums','trails','trivia','holiday markets','hot cocoa','ice skating','cookie baking','live music'];
+/* Sample profiles for the prototype. */
+const PEOPLE=[
+ {id:'laura',name:'Laura',age:34,where:'Takoma Park, MD',miles:4,job:'Middle school science teacher',dog:'Maple, lab mix',tags:['dog parent','trails','hot cocoa','coffee','cookie baking'],q:'Holiday tradition I would bring',a:'Maple wears a reindeer sweater on our neighborhood loop, and I bake way too many gingersnaps.',c1:'#E58A2B',c2:'#F4C04E',back:true},
+ {id:'denise',name:'Denise',age:38,where:'Capitol Hill, DC',miles:6,job:'Policy analyst',dog:null,tags:['museums','DC local','trivia','holiday markets','live music'],q:'Ideal winter Saturday',a:'A museum morning, one lap of the holiday market, then trivia somewhere with great fries.',c1:'#C8283D',c2:'#E58A2B',back:true},
+ {id:'michelle',name:'Michelle',age:36,where:'Arlington, VA',miles:9,job:'Physical therapist',dog:'Gus, beagle',tags:['dog parent','trails','ice skating','coffee','cookie baking'],q:'Our first date could be',a:'Skating until my ankles complain, then cocoa. Gus waits with his scarf collection.',c1:'#1F7A5A',c2:'#2F5D8C',back:true},
+ {id:'priya',name:'Priya',age:35,where:'Bethesda, MD',miles:12,job:'Librarian and archivist',dog:'Pickles, corgi',tags:['academia','museums','dog parent','trivia','hot cocoa'],q:'Two truths and a lie',a:'I have read every Smithsonian annual report. Pickles has a library card. I hate hot cocoa.',c1:'#2F5D8C',c2:'#C8283D',back:true},
+ {id:'colleen',name:'Colleen',age:37,where:'Hyattsville, MD',miles:3,job:'Community college instructor',dog:null,tags:['academia','live music','holiday markets','cookie baking','hot cocoa'],q:'Currently obsessed with',a:'Peppermint bark experiments, a local brass band, and teaching students to ask better questions.',c1:'#F4C04E',c2:'#1F7A5A',back:false},
+ {id:'tasha',name:'Tasha',age:33,where:'Alexandria, VA',miles:11,job:'Nonprofit program manager',dog:'Waffles, golden retriever',tags:['dog parent','holiday markets','trails','live music','DC local'],q:'Best way to win me over',a:'Learn my dog\u2019s name, wear the ugly sweater, and have a strong opinion on the best half-smoke.',c1:'#E58A2B',c2:'#C8283D',back:true},
+ {id:'rachel',name:'Rachel',age:39,where:'College Park, MD',miles:1,job:'Research scientist at a federal lab',dog:'Newton, mutt',tags:['academia','dog parent','trivia','coffee','ice skating'],q:'A grand challenge I would solve',a:'Why Newton ignores the vacuum but fears the toaster. Also, getting everyone to read the methods section.',c1:'#1F7A5A',c2:'#F4C04E',back:true},
+ {id:'mara',name:'Mara',age:32,where:'Silver Spring, MD',miles:8,job:'Architect',dog:'Dot, dachshund',tags:['museums','dog parent','cookie baking','DC local','live music'],q:'Dating me looks like',a:'Sketching buildings from a bench on U Street while Dot, in a tiny scarf, judges the pigeons.',c1:'#C8283D',c2:'#2F5D8C',back:true}
+];
+const S={pedro:{dog:'Biscuit',tags:new Set(['dog parent','academia','DC local','coffee','museums','holiday markets','hot cocoa'])},
+  seen:new Set(),matches:[],unread:new Set(),chats:{},filters:{miles:25,min:30,max:40,dog:false},view:'discover',chat:null,pending:null};
+const $=id=>document.getElementById(id);
+const byId=id=>PEOPLE.find(p=>p.id===id);
+const shared=p=>p.tags.filter(t=>S.pedro.tags.has(t));
+const score=p=>Math.min(99,56+shared(p).length*9+(p.dog?5:0));
+
+function avatar(p,r){ // generated illustrated avatar
+  const g='g'+p.id+(r||'');
+  return `<svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p.c1}"/><stop offset="1" stop-color="${p.c2}"/></linearGradient></defs><rect width="200" height="200" fill="url(#${g})"/><circle cx="30" cy="30" r="36" fill="#fff" opacity=".22"/><circle cx="175" cy="165" r="48" fill="#3A2216" opacity=".14"/><circle cx="160" cy="30" r="14" fill="#fff" opacity=".35"/><circle cx="100" cy="82" r="30" fill="#FFF3E0" stroke="#3A2216" stroke-width="5"/><path d="M42 200c4-52 32-72 58-72s54 20 58 72z" fill="#FFF3E0" stroke="#3A2216" stroke-width="5"/><path d="M68 60Q92 0 138 36L132 62Z" fill="#C8283D" stroke="#3A2216" stroke-width="5" stroke-linejoin="round"/><rect x="62" y="54" width="76" height="16" rx="8" fill="#fff" stroke="#3A2216" stroke-width="4"/><circle cx="138" cy="34" r="10" fill="#fff" stroke="#3A2216" stroke-width="4"/><text x="100" y="101" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="32" fill="#3A2216">${p.name[0]}</text></svg>`;
+}
+const pedroAv={name:'Pedro',id:'pedro',c1:'#F4C04E',c2:'#E58A2B'};
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function deckList(){const f=S.filters;return PEOPLE.filter(p=>!S.seen.has(p.id)&&p.miles<=f.miles&&p.age>=f.min&&p.age<=f.max&&(!f.dog||p.dog));}
+
+function cardHTML(p,top){
+  const sh=shared(p);
+  const tags=p.tags.map(t=>`<span class="tag ${sh.includes(t)?'shared':''}">${esc(t)}</span>`).join('');
+  return `<div class="hero">${avatar(p,top?'t':'b')}<div class="match-badge">${score(p)}% Pedro match</div>${top?'<div class="stamp wag" id="stW">WAG</div><div class="stamp pass" id="stP">PASS</div>':''}</div>
+  <div class="info"><h2>${esc(p.name)}, <span>${p.age}</span></h2>
+  <p class="meta">${esc(p.job)} · ${esc(p.where)} · ${p.miles} mi away</p>
+  <p class="meta">${p.dog?'Dog: '+esc(p.dog):'No dog yet, open to meeting yours'}</p>
+  <div class="quote"><small>${esc(p.q)}</small>${esc(p.a)}</div>
+  <div class="tags">${tags}</div></div>`;
+}
+
+function renderDeck(){
+  const list=deckList(),deck=$('deck');
+  if(!list.length){
+    deck.innerHTML=`<div class="empty"><h2>You've met the whole pack</h2><p>Widen your filters or start over to see everyone again.</p><button class="cta" id="resetDeck" type="button">Start over</button></div>`;
+    $('actions').style.display='none';
+    $('resetDeck').onclick=()=>{S.seen.clear();renderDeck();};
+    return;
+  }
+  $('actions').style.display='flex';
+  let html='';
+  if(list[1])html+=`<div class="card back">${cardHTML(list[1],false)}</div>`;
+  html+=`<div class="card" id="topCard" aria-label="${esc(list[0].name)}, ${list[0].age}">${cardHTML(list[0],true)}</div>`;
+  deck.innerHTML=html;
+  attachSwipe($('topCard'),list[0]);
+}
+
+function attachSwipe(el,p){
+  let sx=0,dx=0,drag=false;
+  const W=()=>$('stW'),P=()=>$('stP');
+  el.addEventListener('pointerdown',e=>{drag=true;sx=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.style.transition='none';});
+  el.addEventListener('pointermove',e=>{if(!drag)return;dx=e.clientX-sx;el.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;W().style.opacity=Math.max(0,Math.min(1,dx/90));P().style.opacity=Math.max(0,Math.min(1,-dx/90));});
+  const end=()=>{if(!drag)return;drag=false;el.style.transition='';
+    if(dx>90)decide(p,'wag');else if(dx<-90)decide(p,'pass');
+    else{el.style.transform='';W().style.opacity=0;P().style.opacity=0;}};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end);
+}
+
+function decide(p,kind){
+  const el=$('topCard');
+  if(el){el.style.transition='transform .28s';el.style.transform=`translateX(${kind==='pass'?-520:520}px) rotate(${kind==='pass'?-24:24}deg)`;}
+  setTimeout(()=>{
+    S.seen.add(p.id);
+    const isMatch=kind==='fetch'||(kind==='wag'&&p.back);
+    if(isMatch&&!S.matches.includes(p.id)){S.matches.push(p.id);S.unread.add(p.id);S.chats[p.id]=[];updateDot();showMatch(p);}
+    renderDeck();
+  },el?260:0);
+}
+const top1=()=>deckList()[0];
+$('bPass').onclick=()=>{const p=top1();if(p)decide(p,'pass');};
+$('bWag').onclick=()=>{const p=top1();if(p)decide(p,'wag');};
+$('bFetch').onclick=()=>{const p=top1();if(p)decide(p,'fetch');};
+document.addEventListener('keydown',e=>{
+  if(S.view!=='discover'||document.querySelector('.overlay.on'))return;
+  if(e.target.matches('input,select,textarea'))return;
+  if(e.key==='ArrowLeft'){const p=top1();if(p)decide(p,'pass');}
+  if(e.key==='ArrowRight'){const p=top1();if(p)decide(p,'wag');}
+});
+
+function showMatch(p){
+  S.pending=p.id;
+  $('pair').innerHTML=`<div class="av">${avatar(pedroAv,'m')}</div><div class="av">${avatar(p,'m')}</div>`;
+  $('matchText').textContent=`You and ${p.name} are ${score(p)}% compatible.`+(p.dog?` ${S.pedro.dog} and ${p.dog.split(',')[0]} are already friends in spirit.`:'');
+  $('matchOv').classList.add('on');
+  const c=$('confetti');c.innerHTML='';
+  const cols=['#E58A2B','#C8283D','#1F7A5A','#F4C04E','#2F5D8C'];
+  for(let i=0;i<36;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.background=cols[i%5];s.style.animationDelay=(Math.random()*.6)+'s';c.appendChild(s);}
+}
+$('keep').onclick=()=>$('matchOv').classList.remove('on');
+$('sayHi').onclick=()=>{$('matchOv').classList.remove('on');openChat(S.pending);};
+
+/* navigation */
+function go(v){
+  S.view=v;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.view===(v==='chat'?'matches':v))));
+  $('openFilters').style.visibility=v==='discover'?'visible':'hidden';
+  if(v==='matches')renderMatches();
+  if(v==='discover')renderDeck();
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.view));
+function updateDot(){const n=S.unread.size;$('dot').textContent=n;$('dot').classList.toggle('on',n>0);}
+
+function renderMatches(){
+  const pane=$('matchPane');
+  if(!S.matches.length){
+    pane.innerHTML=`<h2>Matches</h2><p class="sub">Nobody yet. Wag at a few profiles and they will land here.</p><div class="notice">Tip: Super Fetch guarantees a match, so use it on someone special.</div><button class="cta" id="toDisc" type="button">Go to Discover</button>`;
+    $('toDisc').onclick=()=>go('discover');return;
+  }
+  pane.innerHTML=`<h2>Matches</h2><p class="sub">${S.matches.length} in the pack. Sample replies are automated.</p>`+S.matches.map(id=>{
+    const p=byId(id),msgs=S.chats[id],last=msgs.length?msgs[msgs.length-1].text:'Say hi, try an icebreaker.';
+    return `<button class="row" type="button" data-id="${id}"><div class="av">${avatar(p,'r')}</div><div class="grow"><b>${esc(p.name)}</b><span>${esc(last)}</span></div>${S.unread.has(id)?'<span class="pill">New</span>':`<span class="pill">${score(p)}%</span>`}</button>`;
+  }).join('');
+  pane.querySelectorAll('.row').forEach(r=>r.onclick=()=>openChat(r.dataset.id));
+}
+
+/* icebreaker AI: rule-based templates over shared interests */
+function icebreakers(p){
+  const d=S.pedro.dog,pd=p.dog?p.dog.split(',')[0]:null;
+  const T={
+   'dog parent':pd?`${d} and ${pd} need a sweater-weather playdate. I'll bring the treats, you pick the park.`:`I have a dog named ${d} who is a great judge of character. Want to be evaluated?`,
+   'academia':`I run grad communities at UMD, so I'm professionally nosy: what's a question you can't stop thinking about?`,
+   'DC local':`Settle it for me: best half-smoke in DC, and do we need to go this week?`,
+   'coffee':`Coffee first date, but you pick the spot and I judge the cortado. Deal?`,
+   'museums':`Which Smithsonian would you pick for a cold-day first date? I have strong opinions about the gift shops.`,
+   'trails':`Rock Creek Park or Great Falls for a bundled-up first walk? ${d} votes Rock Creek.`,
+   'trivia':`I'm forming a trivia team for the winter. Your name is already on the roster.`,
+   'holiday markets':`Holiday market lap this weekend? I'll carry the bags, ${d} will model the sweater.`,
+   'hot cocoa':`Rank your cocoa: classic, peppermint, or way too many marshmallows? I need to know before we meet.`,
+   'ice skating':`Honest question: do you skate well, or will we hold the wall together? I'm fine either way.`,
+   'cookie baking':`If I bring the dog and the sprinkles, will you bring the cookie recipe?`,
+   'live music':`What's the last show that made you stay for the encore?`
+  };
+  const out=shared(p).slice(0,3).map(t=>T[t]);
+  out.push(`Hi ${p.name}, I'm Pedro. Your "${p.q.toLowerCase()}" answer made me smile.`);
+  return out.slice(0,4);
+}
+const REPLIES=[
+ "Ha, I like where this is going. Tell me more.",
+ "Okay, you have my attention. Are you free before the holidays get busy?",
+ "That is a very good opener. Cocoa on me?",
+ "Now I'm curious. What would our first cold-weather walk look like?"
+];
+
+function openChat(id){
+  const p=byId(id);S.chat=id;S.unread.delete(id);updateDot();
+  $('chatAv').innerHTML=avatar(p,'c');$('chatName').textContent=p.name;
+  renderMsgs();
+  $('ice').innerHTML=icebreakers(p).map((t,i)=>`<button type="button" data-i="${i}">${esc(t)}</button>`).join('');
+  $('ice').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('composeInput').value=b.textContent;$('composeInput').focus();});
+  go('chat');
+  S.view='chat';
+}
+function renderMsgs(){
+  const m=S.chats[S.chat]||[];
+  $('msgs').innerHTML=m.length?m.map(x=>`<div class="msg ${x.me?'me':'her'}">${esc(x.text)}</div>`).join(''):`<div class="notice">You matched. Pick an icebreaker below or write your own.</div>`;
+  $('msgs').scrollTop=1e6;
+}
+const IDEAS={
+ 'ice skating':'Ice skating, then cocoa. Check the rink hours first. I will hold the wall if you will.',
+ 'holiday markets':`A holiday market stroll with a cocoa stop and a small gift for ${'${D}'}.`,
+ 'museums':'A Smithsonian museum morning to warm up, then lunch somewhere with good soup.',
+ 'hot cocoa':'A cocoa crawl: three spots, one scoreboard, zero mercy.',
+ 'cookie baking':'Cookie baking at my place. ${D} supervises and you judge the first batch.',
+ 'trails':'A bundled-up Rock Creek Park walk. Dogs in sweaters encouraged.',
+ 'live music':'A holiday concert, then a late slice and a full debrief.',
+ 'coffee':'Coffee and a slow walk before the sun sets at 5.',
+ 'trivia':'Winter trivia night. Loser buys the cocoa.',
+ 'DC local':'A tour of my favorite DC spots, ending at the best half-smoke.',
+ 'academia':'A campus walk at UMD with a thermos, and you tell me your big question.',
+ 'dog parent':'A park meetup with ${D} and your pup, sweaters mandatory.'
+};
+$('dateBtn').onclick=()=>{
+  const p=byId(S.chat),sh=shared(p),k=sh.length?sh[Math.floor(Math.random()*sh.length)]:'coffee';
+  $('composeInput').value='Holiday date idea: '+IDEAS[k].split('${D}').join(S.pedro.dog);
+  $('composeInput').focus();
+};
+$('chatBack').onclick=()=>go('matches');
+$('composeForm').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('composeInput').value.trim();if(!v)return;
+  const id=S.chat;S.chats[id].push({me:true,text:v});$('composeInput').value='';renderMsgs();
+  setTimeout(()=>{S.chats[id].push({me:false,text:REPLIES[S.chats[id].length%REPLIES.length]});if(S.chat===id&&S.view==='chat')renderMsgs();},1100);
+};
+
+/* Pedro profile */
+$('meAv').innerHTML=avatar(pedroAv,'me');
+$('dogName').oninput=e=>{S.pedro.dog=e.target.value.trim()||'your pup';};
+function renderTagpick(){
+  $('tagpick').innerHTML=INTERESTS.map(t=>`<button type="button" aria-pressed="${S.pedro.tags.has(t)}" data-t="${t}">${t}</button>`).join('');
+  $('tagpick').querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=b.dataset.t;S.pedro.tags.has(t)?S.pedro.tags.delete(t):S.pedro.tags.add(t);renderTagpick();});
+}
+renderTagpick();
+
+/* filters */
+function syncF(){$('fMilesV').textContent=$('fMiles').value+' mi';$('fMinV').textContent=$('fMin').value;$('fMaxV').textContent=$('fMax').value;}
+['fMiles','fMin','fMax'].forEach(i=>$(i).oninput=syncF);
+$('openFilters').onclick=()=>{
+  $('fMiles').value=S.filters.miles;$('fMin').value=S.filters.min;$('fMax').value=S.filters.max;$('fDog').checked=S.filters.dog;syncF();
+  $('filterOv').classList.add('on');
+};
+$('applyF').onclick=()=>{
+  let mn=+$('fMin').value,mx=+$('fMax').value;if(mn>mx)[mn,mx]=[mx,mn];
+  S.filters={miles:+$('fMiles').value,min:mn,max:mx,dog:$('fDog').checked};
+  $('filterOv').classList.remove('on');renderDeck();
+};
+renderDeck();
+(function(){const sn=$('snow');for(let i=0;i<36;i++){const f=document.createElement('i'),z=2+Math.random()*4;f.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*14}s`;sn.appendChild(f);}})();
+</script>
+</body>
+</html>
